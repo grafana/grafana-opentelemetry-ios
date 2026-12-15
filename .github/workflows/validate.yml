@@ -53,6 +53,8 @@ jobs:
           udid="$(xcrun simctl create package-validation "iPhone 17" "$runtime")"
           xcrun simctl bootstatus "$udid" -b
           echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      # The iOS 27.0 simulator sometimes loses the test process, and xcodebuild then fails the test
+      # that was running. The retry needs a new process, because initialize cannot run twice.
       - name: Test on the iOS Simulator
         env:
           SIMULATOR_UDID: ${{ steps.simulator.outputs.udid }}
@@ -61,6 +63,9 @@ jobs:
           -scheme grafana-opentelemetry-ios
           -destination "platform=iOS Simulator,id=${SIMULATOR_UDID}"
           -derivedDataPath .build/xcodebuild-dd
+          -retry-tests-on-failure
+          -test-iterations 2
+          -test-repetition-relaunch-enabled YES
       - name: Check public API
         if: matrix.check-api
         run: scripts/api.sh check
@@ -72,6 +77,8 @@ jobs:
         env:
           SIMULATOR_UDID: ${{ steps.simulator.outputs.udid }}
         run: |
+          # The iOS 27.0 simulator can shut down during the earlier steps. This boots it again.
+          xcrun simctl bootstatus "$SIMULATOR_UDID" -b
           python3 -m venv build/smoke-venv
           build/smoke-venv/bin/pip install --quiet -r consumer/smoke-requirements.txt
           build/smoke-venv/bin/python consumer/smoke_test.py --udid "$SIMULATOR_UDID"
