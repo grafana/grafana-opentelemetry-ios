@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/open-telemetry/opentelemetry-swift.git",
       "state" : {
-        "revision" : "9f350e65e1ae4555da5a0c215b2f1883dbffd2ef",
-        "version" : "2.6.0"
+        "revision" : "1e7d845801d4e48a0627afd7203897986393cd16",
+        "version" : "3.0.0"
       }
     },
     {
