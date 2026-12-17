@@ -33,7 +33,7 @@ let package = Package(
     // log batch, and on `SessionLogRecordProcessor` forwarding `forceFlush` and `shutdown`.
     .package(
       url: "https://github.com/open-telemetry/opentelemetry-swift.git",
-      .upToNextMinor(from: "2.6.0")
+      .upToNextMinor(from: "3.0.0")
     ),
     .package(
       url: "https://github.com/open-telemetry/opentelemetry-swift-core.git",
