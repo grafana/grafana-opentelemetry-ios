@@ -37,7 +37,7 @@ let package = Package(
     ),
     .package(
       url: "https://github.com/open-telemetry/opentelemetry-swift-core.git",
-      .upToNextMinor(from: "2.6.0")
+      .upToNextMinor(from: "2.6.1")
     )
   ],
   targets: [
