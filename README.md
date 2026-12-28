@@ -22,8 +22,7 @@ It does not add new SDK behavior.
 ## Usage
 
 See [configuration and initialization](docs/package.md) for requirements, defaults and known
-limitations. The package requires `opentelemetry-swift` and `opentelemetry-swift-core` `2.6.0`, up to
-the next minor version.
+limitations. The package requires `opentelemetry-swift` `3.0.0`, up to the next minor version.
 
 ```swift
 let runtime = try GrafanaOtel.initialize(
@@ -49,7 +48,7 @@ requests and sessions with a delegate need `redirectGuard`. See
 
 ## Build and Test
 
-Use Xcode 26.6 or 27.0; CI runs both. The package declares iOS 13 and `swift-tools-version:6.0`.
+Use Xcode 26.6 or 27.0; CI runs both. The package declares iOS 15 and `swift-tools-version:6.0`.
 
 ```sh
 swift test
@@ -85,7 +84,7 @@ APIs before release.
 - Tag a release, then resolve it from a separate app by URL and tag, without the local mirror.
 - Validate the packaged consumer against Faro ingest and connected backend traces.
 - Verify removal of the Grafana layer in that same environment.
-- Cover the supported iOS versions, down to the declared iOS 13 floor, and at least one physical
+- Cover the supported iOS versions, down to the declared iOS 15 floor, and at least one physical
   device.
 
 Local builds, unit tests and the consumer smoke test do not establish Grafana Cloud ingestion or

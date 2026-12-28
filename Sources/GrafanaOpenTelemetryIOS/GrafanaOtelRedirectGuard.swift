@@ -15,18 +15,18 @@ import OpenTelemetryApi
 /// redirect means having a delegate there.
 ///
 /// Reach for this one when the package cannot supply that delegate itself: a session of your own
-/// that already has a delegate, or iOS 13 and 14. Otherwise prefer
+/// that already has a delegate. Otherwise prefer
 /// ``GrafanaOtelExperimentalOptions/automaticRedirectProtection``, which covers delegate-less
 /// sessions with nothing installed by you — see ``GrafanaOtelAutomaticRedirectProtection`` for how
 /// and for what it cannot reach.
 ///
-/// As a session delegate, which is the placement that works on every supported version:
+/// As a session delegate:
 ///
 /// ```swift
 /// URLSession(configuration: .default, delegate: runtime.redirectGuard, delegateQueue: nil)
 /// ```
 ///
-/// Or per task, on iOS 15 and later, where `URLSessionTask.delegate` exists:
+/// Or per task:
 ///
 /// ```swift
 /// let (data, response) = try await URLSession.shared.data(
@@ -45,8 +45,7 @@ import OpenTelemetryApi
 /// `urlSession(_:task:didCompleteWithError:)` is one of the selectors `URLSessionInstrumentation`
 /// scans delegate classes for, and finding it is what makes it swizzle this class and end the span
 /// there instead. The implementation is empty on purpose: its presence is the whole point, which is
-/// the same role upstream's own `FakeDelegate` plays for tasks that have no delegate. Removing it
-/// would silently drop the HTTP spans for every request that uses this guard.
+/// the same role upstream's own `FakeDelegate` plays for tasks that have no delegate.
 public final class GrafanaOtelRedirectGuard: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
   private let firstPartyHosts: Set<String>
   /// Resolved once at initialization, from the propagators registered by then, so that a redirect

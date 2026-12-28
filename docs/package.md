@@ -5,28 +5,26 @@ published and is not yet a supported SDK. The standalone build uses a local Git 
 validate the package with a separate consumer application.
 
 The package owns Grafana-oriented startup defaults and delegates all SDK behaviour to
-[`opentelemetry-swift`](https://github.com/open-telemetry/opentelemetry-swift) and
-[`opentelemetry-swift-core`](https://github.com/open-telemetry/opentelemetry-swift-core). It returns
-the upstream providers, so application instrumentation continues to use standard OpenTelemetry APIs.
+[`opentelemetry-swift`](https://github.com/open-telemetry/opentelemetry-swift). It returns the
+upstream providers, so application instrumentation continues to use standard OpenTelemetry APIs.
 
 ## Requirements
 
 This package supports **iOS only**, and imposes no requirement of its own beyond what upstream
 already requires, so adopting it never narrows what an iOS app could otherwise target.
 
-- **Platform** — iOS 13, the floor declared by `opentelemetry-swift`, the binding upstream
-  dependency. (`opentelemetry-swift-core` goes lower, to iOS 12, but the higher of the two binds.)
-- **Toolchain** — `swift-tools-version:6.0`, the same as both upstream packages, so the package
-  builds in **Swift 6 language mode** exactly as they do. That is stricter than a consumer still
-  building in Swift 5 language mode, which is a property of the consumer, not of this package.
-- **Upstream versions** — `opentelemetry-swift` `2.6.0` and `opentelemetry-swift-core` `2.6.0`,
-  required as `.upToNextMinor(from:)`. That matches the operator the Frontend Observability app
-  page gives customers: upstream has shipped breaking work in *minor* releases — a session-recording
-  refactor, the `SessionConfig` API this package calls, and a Swift 6 toolchain requirement — while
-  patches have been bug fixes only. `2.6.0` is a floor rather than a preference: the package relies
-  on `OtlpHttpLogExporter.export` returning the upload result, which lets disk buffering keep a
-  failed log batch (see below), and on `SessionLogRecordProcessor` forwarding `forceFlush` and
-  `shutdown`.
+- **Platform** — iOS 15, the floor declared by `opentelemetry-swift` `3.0.0`.
+- **Toolchain** — Swift 6.2 or later, because `opentelemetry-swift` declares
+  `swift-tools-version:6.2`. This package declares `6.0`, so it builds in **Swift 6 language mode**.
+  That is stricter than a consumer still building in Swift 5 language mode, which is a property of
+  the consumer, not of this package.
+- **Upstream version** — `opentelemetry-swift` `3.0.0`, required as `.upToNextMinor(from:)`. That
+  matches the operator the Frontend Observability app page gives customers: upstream has shipped
+  breaking work in *minor* releases — a session-recording refactor, the `SessionConfig` API this
+  package calls, and a Swift 6 toolchain requirement — while patches have been bug fixes only.
+  `3.0.0` is a floor rather than a preference: it is the first release that contains
+  `OpenTelemetryApi` and `OpenTelemetrySdk`. An app that still depends on `opentelemetry-swift-core`
+  must remove it, because both packages define those targets and resolution then fails.
 
 **iOS is the supported platform.** macOS appears in `platforms` for one reason only: upstream's
 exporter, resource, session and instrumentation products all require macOS 12, so without it the
@@ -114,7 +112,7 @@ own its `URLSession`s: `redirectGuard`.
 
 No `MeterProvider` is registered. Faro OTLP ingest currently accepts logs and traces only, so
 metrics are left off rather than exported to a route that rejects them. This is an ingest
-constraint, not a Swift SDK limitation: `opentelemetry-swift-core` `2.6.0` does ship a metrics SDK.
+constraint, not a Swift SDK limitation: `opentelemetry-swift` does ship a metrics SDK.
 
 ### Install order
 
@@ -193,8 +191,8 @@ package appends `/v1/traces` and `/v1/logs` itself, normalising a trailing slash
 
 Configured `headers` are merged with `OTEL_EXPORTER_OTLP_HEADERS` and win on a case-insensitive name
 match. The environment variable is parsed here rather than upstream, and splits on the *first* `=`
-only — upstream requires exactly two `=`-separated components, which silently drops base64
-values carrying `=` padding, including padded `Basic` credentials. The merge exists because the upstream exporter treats `envVarHeaders` and
+only, so base64 values keep their `=` padding. Unlike upstream, it does not percent-decode values.
+The merge exists because the upstream exporter treats `envVarHeaders` and
 `OtlpConfiguration.headers` as mutually exclusive — whenever `envVarHeaders` is non-nil,
 `config.headers` is never read — so configured headers would otherwise be droppable by an
 environment variable. Duplicate names are removed, because the exporter comma-appends repeated
@@ -287,14 +285,13 @@ created, so its `resume` swizzle returns before it assigns a delegate. A redirec
 the list keeps `traceparent`, whether the task is resumed from a dispatch queue or a Swift task.
 
 **`GrafanaOtelRuntime.redirectGuard` is the delegate to install when the flag cannot reach you** —
-completion-handler requests, a session of your own with a delegate, or iOS 13 and 14. As a session
-delegate:
+completion-handler requests, or a session of your own with a delegate. As a session delegate:
 
 ```swift
 URLSession(configuration: .default, delegate: runtime.redirectGuard, delegateQueue: nil)
 ```
 
-or per task, on iOS 15 and later, where `URLSessionTask.delegate` exists:
+or per task:
 
 ```swift
 let (data, response) = try await URLSession.shared.data(
@@ -315,8 +312,6 @@ context and the trace stays connected.
 | Delegate-less sessions, `async`/`await` | covered | covered |
 | Delegate-less sessions, completion handler | not covered | covered |
 | Sessions with a delegate of your own | not covered | covered |
-| iOS 15 and later | covered | covered, per task or per session |
-| iOS 13 and 14 | not covered — upstream installs no delegate there | covered as a *session* delegate only; `URLSessionTask.delegate` is iOS 15+ |
 | Survives an upstream rename of internal classes | no; reported through `diagnosticsHandler` | yes |
 | Needs app code | one line at startup | a delegate on each session |
 
@@ -368,8 +363,8 @@ These are properties of the pinned upstream release, not of this package's confi
   giving a task or session a delegate makes upstream skip its own `AsyncTaskDelegate`, which is what
   ends the span for `async`/`await` requests. The guard therefore also implements
   `urlSession(_:task:didCompleteWithError:)` — one of the selectors `URLSessionInstrumentation`
-  scans delegate classes for — so it is swizzled and the spans still end. A delegate of your own
-  that implements none of those selectors would silently drop them.
+  scans delegate classes for — so it is swizzled and the spans still end. Since `3.0.0`, upstream
+  also ends the span of a task that no delegate reports.
 - **Disk-buffer retry across relaunch is not covered by automated tests.** The queue's flush and
   shutdown behaviour is covered by tests against the real persistence exporters. Retry from disk
   across an app relaunch is runtime-validated for both signals, with no automated test. The package
