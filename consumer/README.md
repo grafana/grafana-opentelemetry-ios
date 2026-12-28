@@ -8,8 +8,7 @@ repository root before building this project. The package manifest does not refe
   mirror. It also starts resolution from the package's own `Package.resolved`, so both builds use the
   same upstream revisions. Each publication moves the tag, so `build.sh` sets the package
   fingerprint policy to `warn`.
-- `ConsumerUpstream` depends on `opentelemetry-swift` and `opentelemetry-swift-core` directly, with no
-  Grafana dependency.
+- `ConsumerUpstream` depends on `opentelemetry-swift` directly, with no Grafana dependency.
 - `Sources/Shared` contains the identical application instrumentation for both targets.
 - Only the dependencies and startup (`Sources/Grafana` and `Sources/Upstream`) differ. The upstream
   target is a removal check, not a claim that all Grafana startup defaults are kept. For example, it

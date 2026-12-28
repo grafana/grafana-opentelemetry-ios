@@ -39,11 +39,11 @@ public struct GrafanaOtelExperimentalOptions {
   ///
   /// Turn this on when the sessions making requests are out of reach — a dependency's session, or
   /// `URLSession.shared` behind code you do not own. Prefer ``GrafanaOtelRuntime/redirectGuard``
-  /// where you can install it: it is ordinary delegate code, it covers sessions that have a
-  /// delegate of their own, and it works below iOS 15.
+  /// where you can install it: it is ordinary delegate code, and it covers sessions that have a
+  /// delegate of their own.
   ///
   /// Only reaches tasks upstream assigned its own delegate to, meaning tasks with neither a task
-  /// delegate nor a session delegate, on iOS 15 and later. See
+  /// delegate nor a session delegate. See
   /// ``GrafanaOtelAutomaticRedirectProtection`` for the rest of the boundary. A failure to find
   /// upstream's classes is reported through ``diagnosticsHandler``.
   public var automaticRedirectProtection: Bool

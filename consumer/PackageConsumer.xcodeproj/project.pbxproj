@@ -168,7 +168,6 @@
 			packageReferences = (
 				C0115E000000000000000050 /* XCRemoteSwiftPackageReference "grafana-opentelemetry-ios" */,
 				C0115E000000000000000051 /* XCRemoteSwiftPackageReference "opentelemetry-swift" */,
-				C0115E000000000000000052 /* XCRemoteSwiftPackageReference "opentelemetry-swift-core" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = C0115E000000000000000003 /* Products */;
@@ -397,15 +396,7 @@
 			repositoryURL = "https://github.com/open-telemetry/opentelemetry-swift.git";
 			requirement = {
 				kind = upToNextMinorVersion;
-				minimumVersion = 2.6.0;
-			};
-		};
-		C0115E000000000000000052 /* XCRemoteSwiftPackageReference "opentelemetry-swift-core" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/open-telemetry/opentelemetry-swift-core.git";
-			requirement = {
-				kind = upToNextMinorVersion;
-				minimumVersion = 2.6.0;
+				minimumVersion = 3.0.0;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -418,17 +409,17 @@
 		};
 		C0115E000000000000000061 /* OpenTelemetryApi */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = C0115E000000000000000052 /* XCRemoteSwiftPackageReference "opentelemetry-swift-core" */;
+			package = C0115E000000000000000051 /* XCRemoteSwiftPackageReference "opentelemetry-swift" */;
 			productName = OpenTelemetryApi;
 		};
 		C0115E000000000000000062 /* OpenTelemetryApi */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = C0115E000000000000000052 /* XCRemoteSwiftPackageReference "opentelemetry-swift-core" */;
+			package = C0115E000000000000000051 /* XCRemoteSwiftPackageReference "opentelemetry-swift" */;
 			productName = OpenTelemetryApi;
 		};
 		C0115E000000000000000063 /* OpenTelemetrySdk */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = C0115E000000000000000052 /* XCRemoteSwiftPackageReference "opentelemetry-swift-core" */;
+			package = C0115E000000000000000051 /* XCRemoteSwiftPackageReference "opentelemetry-swift" */;
 			productName = OpenTelemetrySdk;
 		};
 		C0115E000000000000000064 /* OpenTelemetryProtocolExporterHTTP */ = {

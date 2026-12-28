@@ -13,6 +13,8 @@ final class GrafanaOtelInstallationTests: XCTestCase {
   /// Upstream persists session state to `UserDefaults`, so a previous run on the same host would
   /// otherwise decide what this test observes.
   private static let sessionDefaultsKeys = [
+    "otel-session-record",
+    // The keys that upstream wrote before 3.0.0 and still migrates.
     "otel-session-id",
     "otel-session-previous-id",
     "otel-session-expire-time",

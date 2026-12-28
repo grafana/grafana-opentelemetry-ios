@@ -13,7 +13,7 @@ let package = Package(
   // upstream also supports tvOS, watchOS and visionOS, but this package is not built or tested for
   // them.
   platforms: [
-    .iOS(.v13),
+    .iOS(.v15),
     .macOS(.v12)
   ],
   products: [
@@ -28,24 +28,20 @@ let package = Package(
     // session-recording refactor, the `SessionConfig` API this package calls, and a Swift 6
     // toolchain requirement — while patches have been bug fixes only.
     //
-    // `2.6.0` is a floor rather than a preference: the package relies on
-    // `OtlpHttpLogExporter.export` returning the upload result, so disk buffering keeps a failed
-    // log batch, and on `SessionLogRecordProcessor` forwarding `forceFlush` and `shutdown`.
+    // `3.0.0` is a floor rather than a preference: it is the first release that contains
+    // `OpenTelemetryApi` and `OpenTelemetrySdk`. Do not add `opentelemetry-swift-core` next to it,
+    // because both packages define those targets and resolution then fails.
     .package(
       url: "https://github.com/open-telemetry/opentelemetry-swift.git",
       .upToNextMinor(from: "3.0.0")
-    ),
-    .package(
-      url: "https://github.com/open-telemetry/opentelemetry-swift-core.git",
-      .upToNextMinor(from: "2.6.0")
     )
   ],
   targets: [
     .target(
       name: "GrafanaOpenTelemetryIOS",
       dependencies: [
-        .product(name: "OpenTelemetryApi", package: "opentelemetry-swift-core"),
-        .product(name: "OpenTelemetrySdk", package: "opentelemetry-swift-core"),
+        .product(name: "OpenTelemetryApi", package: "opentelemetry-swift"),
+        .product(name: "OpenTelemetrySdk", package: "opentelemetry-swift"),
         .product(name: "OpenTelemetryProtocolExporterHTTP", package: "opentelemetry-swift"),
         .product(name: "PersistenceExporter", package: "opentelemetry-swift"),
         .product(name: "ResourceExtension", package: "opentelemetry-swift"),
@@ -58,7 +54,7 @@ let package = Package(
       name: "GrafanaOpenTelemetryIOSTests",
       dependencies: [
         "GrafanaOpenTelemetryIOS",
-        .product(name: "OpenTelemetrySdk", package: "opentelemetry-swift-core"),
+        .product(name: "OpenTelemetrySdk", package: "opentelemetry-swift"),
         // The disk-buffering behaviour this package works around is only observable against the
         // real persistence exporters, so they are exercised over a temporary directory.
         .product(name: "PersistenceExporter", package: "opentelemetry-swift"),

@@ -172,10 +172,8 @@ enum GrafanaOtelSetup {
   ///
   /// Comma-separated `name=value` pairs; an empty result is reported as `nil`.
   ///
-  /// This deliberately diverges from upstream in one way: upstream requires an entry to split into
-  /// *exactly* two `=`-separated components, which silently drops every base64 value carrying `=`
-  /// padding — that is, every `Authorization: Basic …` credential. Splitting on the first `=` only
-  /// accepts those.
+  /// Splits on the first `=` only, so a base64 value such as an `Authorization: Basic …` credential
+  /// keeps its `=` padding. Unlike upstream, this does not percent-decode values.
   static func environmentHeaders(
     from raw: String? = ProcessInfo.processInfo.environment["OTEL_EXPORTER_OTLP_HEADERS"]
   ) -> [(String, String)]? {
